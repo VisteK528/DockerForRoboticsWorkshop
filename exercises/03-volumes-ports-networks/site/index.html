@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Robot dashboard</title>
+  <style>
+    :root {
+      --bg: #0f1420;
+      --panel: #171e2e;
+      --border: #26304a;
+      --text: #e6ebf5;
+      --muted: #8a96b0;
+      --accent: #4fd1c5;
+      --ok: #48bb78;
+      --warn: #ecc94b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px 16px;
+      background:
+        radial-gradient(circle at 20% 10%, #1b2a44 0%, transparent 45%),
+        radial-gradient(circle at 85% 90%, #14323a 0%, transparent 40%),
+        var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    main { width: 100%; max-width: 720px; }
+
+    header { text-align: center; margin-bottom: 28px; }
+    .robot {
+      font-size: 64px;
+      display: inline-block;
+      animation: bob 2.4s ease-in-out infinite;
+    }
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-8px); }
+    }
+    h1 { margin: 8px 0 4px; font-size: 2rem; letter-spacing: 0.5px; }
+    .subtitle { margin: 0; color: var(--muted); }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      padding: 6px 14px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--panel);
+      font-size: 0.9rem;
+    }
+    .dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 0 0 rgba(72, 187, 120, 0.7);
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      70%  { box-shadow: 0 0 0 10px rgba(72, 187, 120, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(72, 187, 120, 0); }
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+    }
+    .value { font-size: 1.6rem; font-weight: 600; margin-top: 6px; }
+    .bar {
+      height: 6px; margin-top: 10px;
+      background: var(--border); border-radius: 3px; overflow: hidden;
+    }
+    .bar > span { display: block; height: 100%; background: var(--accent); }
+
+    .hint {
+      margin-top: 22px;
+      padding: 16px 18px;
+      border: 1px dashed var(--accent);
+      border-radius: 14px;
+      background: rgba(79, 209, 197, 0.06);
+      line-height: 1.5;
+    }
+    code {
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      background: #0b1018;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1px 6px;
+      color: var(--accent);
+    }
+    footer {
+      margin-top: 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+
+
+<body>
+  <main>
+    <header>
+      <div class="robot">🤖</div>
+      <h1>Robot dashboard</h1>
+      <p class="subtitle">Served from inside a Docker container</p>
+      <div class="status"><span class="dot"></span> Online</div>
+    </header>
+
+    <!-- =====================================================================-->
+    <!-- ========================= CHANGE FROM HERE ==========================-->
+    <!-- =====================================================================-->
+
+    <!-- You can try changing the name of the robot, speed value or battery percent -->
+    <!-- After change, remember to save the file and refresh the web browser! -->
+
+    <section class="grid">
+      <div class="card">
+        <div class="label">Battery</div>
+        <div class="value">87%</div>
+        <div class="bar"><span style="width: 87%"></span></div>
+      </div>
+      <div class="card">
+        <div class="label">Speed</div>
+        <div class="value">0.4 m/s</div>
+      </div>
+      <div class="card">
+        <div class="label">Mode</div>
+        <div class="value" style="color: var(--warn)">Manual</div>
+      </div>
+      <div class="card">
+        <div class="label">Robot name</div>
+        <div class="value">R2-Docker</div>
+      </div>
+    </section>
+
+    <!-- =====================================================================-->
+    <!-- ========================= CHANGE TO HERE ==========================-->
+    <!-- =====================================================================-->
+
+    <div class="hint">
+      ✏️ <strong>Your turn:</strong> edit <code>site/index.html</code> on your laptop,
+      save, and refresh this page. Rename the robot, change the battery level, or pick a new color.
+      No rebuild needed, because the folder is mounted into the container.
+    </div>
+
+    <footer>Page loaded at <span id="loaded">--:--:--</span></footer>
+  </main>
+
+  <script>
+    document.getElementById("loaded").textContent = new Date().toLocaleTimeString();
+  </script>
+</body>
+</html>
