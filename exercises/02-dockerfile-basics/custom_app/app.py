@@ -10,7 +10,7 @@ def main():
     print(f"Python {platform.python_version()} on {platform.system()} {platform.machine()}")
     print(f"requests library version: {requests.__version__}")
 
-    config_path = "/app/config/robot.txt"
+    config_path = "config/robot.txt"
     if os.path.exists(config_path):
         with open(config_path) as f:
             print(f"Config file says: {f.read().strip()}")
