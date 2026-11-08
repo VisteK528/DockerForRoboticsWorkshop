@@ -1,12 +1,12 @@
 # Docker For Robotics - workshop
 
-In modern robotics, which is highly interconnected with computer science, the idea of containerization is getting more and more popular. The pros of dockerized software greatly outweight the cons. This workshop is merely an introduction, but very useful I think, for people who don't have much experience with this approach. I hope you will enjoy these few hours and leave richer in knowledge and inspired to go deeper into Docker world!
+In modern robotics, which is highly interconnected with computer science, the idea of containerization is getting more and more popular. The pros of dockerized software greatly outweigh the cons. This workshop is merely an introduction, but very useful I think, for people who don't have much experience with this approach. I hope you will enjoy these few hours and leave richer in knowledge and inspired to go deeper into Docker world!
 
 
 ## Before the workshop - prerequisites
 ### Laptop and OS
-This workshop is relies heavy on self-practice from every participant, so you have to bring your own laptop to get the most of it.
-The exercies are designed to be run on Linux system (Ubuntu 24.04 / Ubuntu 26.04 is recommended). 
+This workshop relies heavily on self-practice from every participant, so you have to bring your own laptop to get the most of it.
+The exercises are designed to be run on a Linux system (Ubuntu 24.04 / Ubuntu 26.04 is recommended). 
 ### Docker installation
 During the workshop there will not be much time to setup the Docker for each participant, so I highly recommend installing the Docker engine on your own before the workshop. For the installation process, please follow the official docker [guide](https://docs.docker.com/engine/install/ubuntu/).
 
@@ -27,7 +27,7 @@ If the installation process was successful, you should be seeing a greeting mess
 ### VSCode and extensions
 
 During the workshop some interactions with `Dockerfile`, `docker-compose.yml` and other will be done, so for that purpose
-as well as for reading the `README.md` files for each exercies I recommend installing `VSCode` editor on your machine.
+as well as for reading the `README.md` files for each exercise I recommend installing `VSCode` editor on your machine.
 
 If you're using the Ubuntu / Debian OS I recommend using `snap`:
 ```bash
@@ -37,7 +37,7 @@ sudo snap install --classic code
 For other distros, please follow the official [guide](https://code.visualstudio.com/docs/setup/linux).
 
 
-Afther the successful installation, please install these extensions to VSCode. They'll be quite useful.
+After the successful installation, please install these extensions to VSCode. They'll be quite useful.
 ```bash
 code --install-extension ms-python.python
 code --install-extension redhat.vscode-yaml
@@ -48,10 +48,11 @@ code --install-extension ms-vscode-remote.remote-containers
 
 ## Agenda
 
-Exercies are divided into 2 groups:
-- exercies from 1 to 4 cover the basics of Docker development
-- exercies 5 and 6 introduce dockerized ROS2 development
-- exercies 7 and 8 focus on more advanced topics: GUI applications and hardware access from container
+The workshop consists of 4 exercises covering the basics of Docker development:
+1. First containers - Docker basics
+2. Introduction to Dockerfiles
+3. Communication with containers - mounts, volumes and networks
+4. Docker compose files
 
 
 ## References

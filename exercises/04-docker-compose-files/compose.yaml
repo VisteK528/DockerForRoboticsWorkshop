@@ -1,0 +1,59 @@
+# A small "robot stack": a fake robot, a web dashboard and a monitor.
+# Run everything with:   docker compose up -d --build
+#
+# Every service below would otherwise be a long `docker run ...` command.
+
+services:
+  # 1. The robot: built from our own Dockerfile (like `docker build ./robot`)
+  robot:
+    build: ./robot
+    # 2. Environment variables (`docker run -e`). ${ROBOT_NAME} comes from the .env file
+    environment:
+      ROBOT_NAME: ${ROBOT_NAME}
+    # 3. Named volume (`docker run -v telemetry:/data`), shared with the dashboard
+    volumes:
+      - telemetry:/data
+    # 4. If the process dies, Docker starts it again (unless you stop it yourself)
+    restart: unless-stopped
+
+  # 5. The dashboard: an existing image, no Dockerfile needed (like exercise 03)
+  dashboard:
+    image: python:3.14-slim
+    # 6. `docker run -w /site ... python -m http.server 8000`
+    working_dir: /site
+    command: python -m http.server 8000
+    # 7a. Run a tiny init process as PID 1 that forwards signals, so the server
+    #     stops immediately on `docker compose stop/down` instead of after 10 s
+    init: true
+    # 7. `docker run -p 8080:8000`. If DASHBOARD_PORT is not set, 8080 is used
+    ports:
+      - "${DASHBOARD_PORT:-8080}:8000"
+    # 8. A bind mount (relative paths are relative to THIS file, no $PWD needed!)
+    #    plus the robot's volume on top of it, both read-only
+    volumes:
+      - ./site:/site:ro
+      - telemetry:/site/data:ro
+    # 9. How Docker checks that the service is not only started, but READY
+    #    (the slim image has no curl, so we use Python)
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000')"]
+      interval: 5s
+      timeout: 2s
+      retries: 3
+      start_period: 3s
+
+  # 10. The monitor: talks to the dashboard over the network created by compose
+  monitor:
+    image: python:3.14-slim
+    volumes:
+      - ./monitor:/monitor:ro
+    command: python -u /monitor/monitor.py
+    init: true
+    # 11. Start the monitor only after the dashboard reports "healthy"
+    depends_on:
+      dashboard:
+        condition: service_healthy
+
+# 12. Named volumes used above. Compose creates them on `up` (`docker volume create`)
+volumes:
+  telemetry:

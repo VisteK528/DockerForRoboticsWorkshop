@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Robot dashboard</title>
+  <style>
+    :root {
+      --bg: #0f1420;
+      --panel: #171e2e;
+      --border: #26304a;
+      --text: #e6ebf5;
+      --muted: #8a96b0;
+      --accent: #4fd1c5;
+      --ok: #48bb78;
+      --warn: #ecc94b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px 16px;
+      background:
+        radial-gradient(circle at 20% 10%, #1b2a44 0%, transparent 45%),
+        radial-gradient(circle at 85% 90%, #14323a 0%, transparent 40%),
+        var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    main { width: 100%; max-width: 720px; }
+
+    header { text-align: center; margin-bottom: 28px; }
+    .robot {
+      font-size: 64px;
+      display: inline-block;
+      animation: bob 2.4s ease-in-out infinite;
+    }
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-8px); }
+    }
+    h1 { margin: 8px 0 4px; font-size: 2rem; letter-spacing: 0.5px; }
+    .subtitle { margin: 0; color: var(--muted); }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      padding: 6px 14px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--panel);
+      font-size: 0.9rem;
+    }
+    .dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 0 0 rgba(72, 187, 120, 0.7);
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      70%  { box-shadow: 0 0 0 10px rgba(72, 187, 120, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(72, 187, 120, 0); }
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+    }
+    .value { font-size: 1.6rem; font-weight: 600; margin-top: 6px; }
+    .bar {
+      height: 6px; margin-top: 10px;
+      background: var(--border); border-radius: 3px; overflow: hidden;
+    }
+    .bar > span { display: block; height: 100%; background: var(--accent); }
+
+    .hint {
+      margin-top: 22px;
+      padding: 16px 18px;
+      border: 1px dashed var(--accent);
+      border-radius: 14px;
+      background: rgba(79, 209, 197, 0.06);
+      line-height: 1.5;
+    }
+    code {
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      background: #0b1018;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1px 6px;
+      color: var(--accent);
+    }
+    footer {
+      margin-top: 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+      .stale .dot { background: var(--warn); animation: none; }
+  </style>
+</head>
+
+
+<body>
+  <main>
+    <header>
+      <div class="robot">🤖</div>
+      <h1>Robot dashboard</h1>
+      <p class="subtitle">Live telemetry from the <code>robot</code> service</p>
+      <div class="status" id="status"><span class="dot"></span> <span id="status-text">Waiting for data...</span></div>
+    </header>
+
+    <section class="grid">
+      <div class="card">
+        <div class="label">Battery</div>
+        <div class="value" id="battery">--</div>
+        <div class="bar"><span id="battery-bar" style="width: 0%"></span></div>
+      </div>
+      <div class="card">
+        <div class="label">Speed</div>
+        <div class="value" id="speed">--</div>
+      </div>
+      <div class="card">
+        <div class="label">Mode</div>
+        <div class="value" id="mode" style="color: var(--warn)">--</div>
+      </div>
+      <div class="card">
+        <div class="label">Robot name</div>
+        <div class="value" id="name">--</div>
+      </div>
+    </section>
+
+    <div class="hint">
+      📦 This page comes from a <strong>bind mount</strong> (<code>./site</code>), while the numbers come from
+      <code>data/status.json</code>, which the <code>robot</code> container writes into the shared
+      <strong>named volume</strong> <code>telemetry</code>. Three containers, one <code>compose.yaml</code>.
+    </div>
+
+    <footer>Last update from robot: <span id="updated">--:--:--</span></footer>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    async function refresh() {
+      try {
+        const response = await fetch("data/status.json", { cache: "no-store" });
+        if (!response.ok) throw new Error(response.status);
+        const s = await response.json();
+        $("battery").textContent = s.battery.toFixed(0) + "%";
+        $("battery-bar").style.width = s.battery + "%";
+        $("speed").textContent = s.speed.toFixed(2) + " m/s";
+        $("mode").textContent = s.mode;
+        $("name").textContent = s.robot_name;
+        $("updated").textContent = s.timestamp;
+        $("status-text").textContent = "Online";
+        $("status").classList.remove("stale");
+      } catch (error) {
+        $("status-text").textContent = "Waiting for data...";
+        $("status").classList.add("stale");
+      }
+    }
+
+    refresh();
+    setInterval(refresh, 1000);
+  </script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # Exercise 03: Volumes, ports & networks <!-- omit in toc -->
 
-During this exercise you will learn how to move data **into** and **out of** containers, and let containers talk to each other
+During this exercise you will learn how to move data **into** and **out of** containers, and let containers talk to each other.
 
 ## Table of contents <!-- omit in toc -->
 - [Bind mount: give a container your config file](#bind-mount-give-a-container-your-config-file)
@@ -17,13 +17,14 @@ We'll reuse the image from exercise 02. It prints `config/robot.yaml` if it exis
 
 ```bash
 docker run --rm hello-app                                            # "No config file mounted."
-docker run --rm -v "$PWD/config:/app/config:ro" hello-app            # reads your file!
+docker run --rm -v "$PWD/config:/ws/src/custom_app/config:ro" hello-app   # reads your file!
 ```
 
+- `/ws/src/custom_app/config`: the app reads `config/robot.yaml` relative to its working directory (the last `WORKDIR` in the exercise 02 `Dockerfile`).
 - `$PWD/config` must be an **absolute** path (that's why we use `$PWD`).
 - `:ro` = read-only: the container can't modify your files.
 
-Edit `config/robot.txt` and run again. The change shows up **without rebuilding** the image.
+Edit `config/robot.yaml` and run again. The change shows up **without rebuilding** the image.
 
 ## Bind mounts & file ownership
 
@@ -79,7 +80,7 @@ docker run -d --rm --name dashboard -p 8080:8000 -v "$PWD/site:/site:ro" -w /sit
 
 Open http://localhost:8080 in your browser. Edit `site/index.html` and refresh.
 
-> ![TIP]
+> [!TIP]
 > Change values in the section marked by `CHANGE FROM HERE` and `CHANGE TO HERE` comments in the `index.html` file.
 
 Try running a second one on the same host port: `-p 8080:8000` again. What happens? Why?
